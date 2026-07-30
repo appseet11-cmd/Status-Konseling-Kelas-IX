@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kartu Status Konseling Digital</title>
+<style>
+:root { --primary: #2196F3; --success: #4CAF50; --danger: #f44336; --warning: #ff9800; --purple: #673AB7; --bg: #f4f4f4; }
+body { font-family: 'Times New Roman', serif; background: var(--bg); margin: 0; padding: 20px; color: #333; }
+.container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 0 15px rgba(0,0,0,0.1); }
+h1 { text-align: center; text-transform: uppercase; border-bottom: 2px solid #333; padding-bottom: 10px; margin-bottom: 20px; }
+.tabs { display: flex; gap: 8px; margin-bottom: 25px; border-bottom: 2px solid #ddd; padding-bottom: 10px; flex-wrap: wrap; }
+.tab-btn { flex: 1; min-width: 130px; padding: 12px 8px; border: none; background: #e0e0e0; cursor: pointer; font-weight: bold; border-radius: 5px 5px 0 0; transition: 0.3s; font-size: 12px; }
+.tab-btn.active { background: var(--primary); color: white; }
+.tab-btn.bk-btn { background: #ce93d8; color: #4a148c; }
+.tab-btn.bk-btn.active { background: #4527A0; color: white; }
+.tab-content { display: none; animation: fadeIn 0.3s; }
+.tab-content.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.section-title { font-weight: bold; font-size: 16px; margin: 20px 0 10px; text-decoration: underline; }
+.form-group { display: flex; margin-bottom: 10px; align-items: baseline; }
+.label { min-width: 200px; }
+input[type="text"], input[type="password"], input[type="date"], textarea, select { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-family: inherit; }
+input:focus, textarea:focus, select:focus { outline: none; border-color: var(--primary); background: #f0f8ff; }
+select { cursor: pointer; background: white; }
+table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+th, td { border: 1px solid #333; padding: 8px; vertical-align: top; }
+th { background: #f0f0f0; text-align: center; }
+td input, td textarea, td select { width: 100%; border: none; resize: vertical; font-family: inherit; }
+.btn-container { margin-top: 25px; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.btn { padding: 10px 25px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; color: white; transition: 0.3s; text-decoration: none; display: inline-block; font-size: 13px; }
+.btn:hover { opacity: 0.9; transform: translateY(-1px); }
+.btn-add { background: var(--success); }
+.btn-del { background: var(--danger); padding: 5px 10px; font-size: 11px; margin-top: 5px; }
+.btn-save { background: var(--primary); min-width: 200px; }
+.btn-config { background: var(--warning); }
+.btn-bk { background: var(--purple); }
+.btn-logout { background: #9e9e9e; }
+.btn-regen { background: linear-gradient(135deg, #e65100, #ff6f00); }
+.btn-debug { background: #607D8B; }
+.modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 998; justify-content: center; align-items: center; }
+.modal-overlay.active { display: flex; }
+.modal-box { background: white; padding: 30px; border-radius: 10px; max-width: 400px; width: 90%; box-shadow: 0 10px 30px rgba(0,0,0,0.3); text-align: center; }
+.modal-box h3 { margin-top: 0; color: var(--purple); }
+.modal-box input[type="password"] { width: 100%; padding: 12px; margin: 15px 0; border: 2px solid #ddd; border-radius: 5px; font-size: 14px; box-sizing: border-box; text-align: center; }
+.modal-btns { display: flex; gap: 10px; margin-top: 10px; }
+.modal-btns .btn { flex: 1; }
+.report-info { background: #e8f5e9; border: 1px solid #a5d6a7; border-radius: 6px; padding: 15px; margin-top: 20px; }
+.report-info p { margin: 5px 0; }
+.report-info strong { color: #1b5e20; }
+.report-actions { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+.pdf-viewer { width: 100%; height: 600px; border: 2px solid var(--primary); border-radius: 6px; margin-top: 15px; }
+.config-card { background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 15px; margin-bottom: 15px; }
+.config-row { display: flex; padding: 8px 0; border-bottom: 1px dashed #ffe082; }
+.config-row:last-child { border-bottom: none; }
+.config-key { font-weight: bold; min-width: 180px; color: #5d4037; }
+.config-val { flex: 1; color: #333; }
+#loading { display: none; position: fixed; top:0; left:0; width:100%; height:100%; background:rgba(255,255,255,0.9); z-index:999; text-align:center; padding-top:20%; font-size:20px; font-weight:bold; }
+.alert-box { padding: 10px; border-radius: 4px; margin-bottom: 15px; display: none; font-size: 14px; }
+.alert-error { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+.alert-success { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.alert-info { background: #e3f2fd; color: #0d47a1; border: 1px solid #90caf9; }
+.hint-zero { font-size: 11px; color: #1976D2; margin-left: 210px; margin-top: -5px; margin-bottom: 8px; font-style: italic; }
+.logo-preview-box { display: flex; gap: 15px; justify-content: center; margin: 15px 0; flex-wrap: wrap; }
+.logo-preview-item { text-align: center; padding: 10px; background: #f5f5f5; border-radius: 6px; min-width: 130px; }
+.logo-preview-item img { max-width: 100px; max-height: 100px; object-fit: contain; border: 1px solid #ddd; }
+.logo-preview-item .empty { width: 100px; height: 100px; border: 2px dashed #ccc; color: #999; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+.logo-preview-item p { margin: 8px 0 0; font-size: 12px; font-weight: bold; color: #555; }
+.btn-close-tab {
+  position: fixed; top: 20px; right: 20px; z-index: 997;
+  background: linear-gradient(135deg, #e53935, #b71c1c); color: white; border: none;
+  padding: 12px 20px; border-radius: 50px; cursor: pointer; font-weight: bold;
+  font-size: 13px; font-family: 'Times New Roman', serif;
+  box-shadow: 0 4px 12px rgba(229, 57, 53, 0.4); transition: all 0.3s;
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-close-tab:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(229, 57, 53, 0.6); }
+.regen-box { margin-top: 30px; padding: 20px; background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%); border: 2px dashed #ff9800; border-radius: 10px; }
+.regen-box .section-title { margin-top: 0; color: #e65100; }
+.regen-tabs { display: flex; gap: 8px; margin: 15px 0; border-bottom: 2px solid #ffcc80; }
+.regen-tab { padding: 10px 18px; background: #fff; border: 1px solid #ffcc80; border-bottom: none; border-radius: 6px 6px 0 0; cursor: pointer; font-weight: bold; font-size: 13px; color: #5d4037; }
+.regen-tab.active { background: #ff9800; color: white; border-color: #e65100; }
+.regen-panel { display: none; padding: 15px; background: white; border-radius: 0 6px 6px 6px; border: 1px solid #ffcc80; }
+.regen-panel.active { display: block; }
+.regen-result { margin-top: 15px; max-height: 400px; overflow-y: auto; }
+.regen-item { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px dashed #ddd; font-size: 13px; }
+.regen-item:last-child { border-bottom: none; }
+.regen-item.success { background: #e8f5e9; }
+.regen-item.skip { background: #fff8e1; color: #8d6e63; }
+.regen-item.error { background: #ffebee; color: #c62828; }
+.regen-item .badge { padding: 3px 10px; border-radius: 12px; font-size: 11px; font-weight: bold; color: white; }
+.badge-success { background: #4CAF50; }
+.badge-skip { background: #ff9800; }
+.badge-error { background: #f44336; }
+.regen-summary { padding: 12px; background: #fff; border-radius: 6px; border: 1px solid #ffcc80; margin-bottom: 10px; font-weight: bold; color: #5d4037; }
+.debug-box { margin-top: 20px; padding: 15px; background: #eceff1; border: 1px solid #b0bec5; border-radius: 6px; font-size: 12px; }
+.debug-box pre { background: #263238; color: #aed581; padding: 10px; border-radius: 4px; overflow-x: auto; max-height: 200px; font-size: 11px; }
+@media (max-width: 600px) {
+  .btn-close-tab { top: 10px; right: 10px; padding: 10px 14px; font-size: 11px; }
+  .label { min-width: 130px; }
+}
+</style>
+</head>
+<body>
+<button class="btn-close-tab" onclick="closeAndReturn()">🚪 Tutup & Kembali</button>
+<div id="loading">Sedang Memproses Data & Membuat PDF...</div>
+
+<div id="modalPassword" class="modal-overlay">
+  <div class="modal-box">
+    <h3>🔐 Akses Guru BK</h3>
+    <p style="color:#666; font-size:13px;">Masukkan password untuk membuka laporan konseling siswa.</p>
+    <input type="password" id="inputPasswordBK" placeholder="Password Guru BK" onkeypress="if(event.key==='Enter') verifyPassword()">
+    <div id="modalAlert" class="alert-box alert-error" style="margin-top:10px;"></div>
+    <div class="modal-btns">
+      <button class="btn btn-bk" onclick="verifyPassword()">🔓 Masuk</button>
+      <button class="btn btn-logout" onclick="closeModal()">Batal</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <h1>KARTU STATUS KONSELING</h1>
+  <div class="tabs">
+    <button class="tab-btn active" id="btnTabNew" onclick="switchTab('new', this)">🆕 INPUT SISWA BARU</button>
+    <button class="tab-btn" id="btnTabUpdate" onclick="switchTab('update', this)">🔄 UPDATE KONSELING</button>
+    <button class="tab-btn bk-btn" id="btnTabBK" onclick="openBKAccess(this)">🔐 LAPORAN GURU BK</button>
+    <button class="tab-btn" id="btnTabConfig" onclick="switchTab('config', this); loadConfig()">⚙️ PENGATURAN</button>
+    <button class="tab-btn btn-debug" id="btnTabDebug" onclick="switchTab('debug', this)">🐛 DEBUG</button>
+  </div>
+  <div id="alertBox" class="alert-box"></div>
+
+  <!-- TAB 1: SISWA BARU -->
+  <div id="tab-new" class="tab-content active">
+    <div class="section-title">I. IDENTITAS LENGKAP</div>
+    <div class="form-group"><span class="label">1. Nama Lengkap</span><input type="text" id="new_nama"></div>
+    <div class="form-group"><span class="label">2. Nama Panggilan</span><input type="text" id="new_panggilan"></div>
+    <div class="form-group"><span class="label">3. Nomor Induk (NIS)</span><input type="text" id="new_nis"></div>
+    <div class="hint-zero">💡 Angka diawali 0 (misal: 0786676543) akan otomatis dipertahankan.</div>
+    <div class="form-group"><span class="label">4. NISN</span><input type="text" id="new_nisn" placeholder="Nomor Induk Siswa Nasional"></div>
+    <div class="form-group">
+      <span class="label">5. Kelas</span>
+      <select id="new_kelas">
+        <option value="">-- Pilih Kelas --</option>
+        <option value="IX-A">IX-A</option><option value="IX-B">IX-B</option>
+        <option value="IX-C">IX-C</option><option value="IX-D">IX-D</option>
+        <option value="IX-E">IX-E</option><option value="IX-F">IX-F</option>
+        <option value="IX-G">IX-G</option><option value="IX-H">IX-H</option>
+        <option value="IX-I">IX-I</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <span class="label">6. Tahun Ajaran</span>
+      <select id="new_tahun">
+        <option value="">-- Pilih Tahun Ajaran --</option>
+        <option value="2026/2027">2026/2027</option><option value="2027/2028">2027/2028</option>
+        <option value="2028/2029">2028/2029</option><option value="2029/2030">2029/2030</option>
+        <option value="2030/2031">2030/2031</option><option value="2031/2032">2031/2032</option>
+      </select>
+    </div>
+    <div class="form-group"><span class="label">7. Tempat Lahir</span><input type="text" id="new_tempat_lahir"></div>
+    <div class="form-group"><span class="label">8. Tanggal Lahir</span><input type="date" id="new_tanggal_lahir"></div>
+    <div class="form-group">
+      <span class="label">9. Jenis Kelamin</span>
+      <div style="flex:1">
+        <label><input type="radio" name="new_jk" value="Laki-laki"> Laki-laki</label>
+        <label style="margin-left:15px"><input type="radio" name="new_jk" value="Perempuan"> Perempuan</label>
+      </div>
+    </div>
+    <div class="form-group">
+      <span class="label">10. Agama</span>
+      <select id="new_agama">
+        <option value="">-- Pilih Agama --</option>
+        <option value="Islam">Islam</option><option value="Katolik">Katolik</option>
+        <option value="Hindu">Hindu</option><option value="Buda">Buda</option>
+        <option value="Konghucu">Konghucu</option><option value="Kepercayaan">Kepercayaan</option>
+      </select>
+    </div>
+    <div class="form-group"><span class="label">11. Alamat Rumah</span><input type="text" id="new_alamat"></div>
+    <div class="form-group"><span class="label">12. Anak ke</span><input type="text" id="new_anakke" placeholder="... dari ... bersaudara"></div>
+    <div class="form-group"><span class="label">13. No. Telp/HP</span><input type="text" id="new_telp"></div>
+    <div class="form-group"><span class="label">14. Nama Ayah / Ibu</span>
+      <div style="flex:1">a. <input type="text" id="new_ayah" placeholder="Ayah"> b. <input type="text" id="new_ibu" placeholder="Ibu"></div>
+    </div>
+    <div class="form-group"><span class="label">15. Pekerjaan Ayah/Ibu</span>
+      <div style="flex:1">a. <input type="text" id="new_pek_ayah" placeholder="Ayah"> b. <input type="text" id="new_pek_ibu" placeholder="Ibu"></div>
+    </div>
+
+    <div class="section-title">II. KONSELING PERTAMA</div>
+    <table id="tblNew">
+      <thead><tr><th width="5%">NO</th><th width="12%">HARI</th><th width="13%">TANGGAL</th><th width="35%">HASIL KONSELING</th><th width="35%">CATATAN / RENCANA</th></tr></thead>
+      <tbody>
+        <tr>
+          <td style="text-align:center">1</td>
+          <td><select><option value="">-- Pilih Hari --</option><option value="Senin">Senin</option><option value="Selasa">Selasa</option><option value="Rabu">Rabu</option><option value="Kamis">Kamis</option><option value="Jumat">Jumat</option><option value="Sabtu">Sabtu</option><option value="Minggu">Minggu</option></select></td>
+          <td><input type="date"></td>
+          <td><textarea rows="2"></textarea></td>
+          <td><textarea rows="2"></textarea></td>
+        </tr>
+      </tbody>
+    </table>
+    <div style="margin-top:10px"><button class="btn btn-add" onclick="addRow('tblNew')">+ Tambah Baris</button></div>
+
+    <div class="btn-container">
+      <button class="btn btn-save" onclick="submitNewStudent()">💾 SIMPAN SISWA BARU & BUAT PDF</button>
+    </div>
+  </div>
+
+  <!-- TAB 2: UPDATE KONSELING -->
+  <div id="tab-update" class="tab-content">
+    <div class="alert-box alert-error" style="display:block; background:#fff3e0; color:#e65100; border-color:#ffcc80;">
+      ℹ️ Gunakan menu ini HANYA jika siswa sudah terdaftar di database.
+    </div>
+    <div class="form-group"><span class="label">Nomor Induk (NIS)</span><input type="text" id="upd_nis" placeholder="Masukkan NIS siswa..."></div>
+    <div class="section-title">DATA KONSELING TAMBAHAN</div>
+    <div class="form-group">
+      <span class="label">Hari</span>
+      <select id="upd_hari">
+        <option value="">-- Pilih Hari --</option>
+        <option value="Senin">Senin</option><option value="Selasa">Selasa</option>
+        <option value="Rabu">Rabu</option><option value="Kamis">Kamis</option>
+        <option value="Jumat">Jumat</option><option value="Sabtu">Sabtu</option>
+        <option value="Minggu">Minggu</option>
+      </select>
+    </div>
+    <div class="form-group"><span class="label">Tanggal</span><input type="date" id="upd_tanggal"></div>
+    <div class="form-group"><span class="label">Hasil Konseling</span><textarea id="upd_hasil" rows="3"></textarea></div>
+    <div class="form-group"><span class="label">Catatan / Rencana</span><textarea id="upd_catatan" rows="3"></textarea></div>
+    <div class="btn-container">
+      <button class="btn btn-save" onclick="submitUpdateConselling()">🔄 UPDATE & BUAT PDF LENGKAP</button>
+    </div>
+  </div>
+
+  <!-- TAB 3: LAPORAN GURU BK -->
+  <div id="tab-report" class="tab-content">
+    <div class="alert-box alert-info" style="display:block;">
+      🔒 <b>Akses Terproteksi</b> — Masukkan <b>NIS</b> atau <b>NISN</b> siswa untuk menampilkan laporan konseling.
+    </div>
+    <div class="form-group"><span class="label">Nomor Induk (NIS)</span><input type="text" id="rpt_nis" placeholder="Masukkan NIS siswa (opsional)..."></div>
+    <div class="form-group"><span class="label">NISN</span><input type="text" id="rpt_nisn" placeholder="Masukkan NISN siswa (opsional)..."></div>
+    <div class="btn-container">
+      <button class="btn btn-bk" onclick="fetchReport()">🔍 TAMPILKAN LAPORAN</button>
+      <button class="btn btn-logout" onclick="logoutBK()">🚪 Keluar</button>
+    </div>
+    <div id="reportResult"></div>
+
+    <div class="regen-box">
+      <div class="section-title">⚙️ REGENERATE PDF (Update Config Otomatis)</div>
+      <p style="font-size:13px; color:#5d4037; margin:8px 0;">
+        Gunakan fitur ini jika Anda baru saja mengubah data di <b>sheet Config</b>.
+      </p>
+      <div class="regen-tabs">
+        <div class="regen-tab active" onclick="switchRegenTab('nis', this)">👤 Per Siswa (NIS)</div>
+        <div class="regen-tab" onclick="switchRegenTab('kelas', this)">🏫 Per Kelas</div>
+      </div>
+      <div id="regenPanelNIS" class="regen-panel active">
+        <div class="form-group">
+          <span class="label">NIS Siswa</span>
+          <input type="text" id="regen_nis" placeholder="Masukkan NIS siswa...">
+        </div>
+        <div class="btn-container" style="margin-top:15px;">
+          <button class="btn btn-regen" onclick="regenerateByNIS()">🔄 REGENERATE PDF SISWA INI</button>
+        </div>
+        <div id="regenResultNIS" class="regen-result"></div>
+      </div>
+      <div id="regenPanelKelas" class="regen-panel">
+        <div class="form-group">
+          <span class="label">Pilih Kelas</span>
+          <select id="regen_kelas"><option value="">-- Pilih Kelas --</option></select>
+        </div>
+        <div class="btn-container" style="margin-top:10px;">
+          <button class="btn btn-config" onclick="loadClassesForRegen()" style="min-width:auto; padding:8px 15px;">🔄 Refresh Daftar Kelas</button>
+          <button class="btn btn-regen" onclick="regenerateByClass()">🔄 REGENERATE SEMUA PDF KELAS INI</button>
+        </div>
+        <div id="regenResultKelas" class="regen-result"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: PENGATURAN -->
+  <div id="tab-config" class="tab-content">
+    <div class="alert-box alert-info" style="display:block;">
+      ⚙️ Data di bawah ini <b>diedit langsung di spreadsheet</b>.
+    </div>
+    <div id="configDisplay">
+      <div style="text-align:center; padding:20px; color:#888;">Memuat data konfigurasi...</div>
+    </div>
+    <div class="section-title">🖼️ LOGO HEADER KARTU KONSELING</div>
+    <div id="logoPreview" class="logo-preview-box">
+      <div style="text-align:center; padding:20px; color:#888; width:100%;">Memuat preview logo...</div>
+    </div>
+    <div class="btn-container">
+      <button class="btn btn-config" onclick="loadConfig()">🔄 Muat Ulang Config</button>
+      <button class="btn btn-bk" onclick="refreshLogoPreview()">🖼️ Refresh Preview Logo</button>
+      <a id="btnOpenSheet" href="#" target="_blank" class="btn btn-save" style="text-decoration:none;">📊 Buka Sheet Config</a>
+      <a id="btnOpenLogoSheet" href="#" target="_blank" class="btn btn-add" style="text-decoration:none;">🖼️ Buka Sheet Logo</a>
+    </div>
+  </div>
+
+  <!-- TAB 5: DEBUG -->
+  <div id="tab-debug" class="tab-content">
+    <div class="section-title">🐛 DEBUG & DIAGNOSTIK</div>
+    <div class="alert-box alert-info" style="display:block;">
+      Gunakan tab ini untuk mendiagnosa masalah koneksi. Klik tombol di bawah untuk cek apakah backend bisa diakses.
+    </div>
+    <div class="debug-box">
+      <p><b>URL Backend:</b> <code id="debugUrl" style="word-break:break-all;"></code></p>
+      <p><b>Spreadsheet ID:</b> <code id="debugSSId"></code></p>
+    </div>
+    <div class="btn-container" style="margin-top:15px;">
+      <button class="btn btn-debug" onclick="testConnection()">🔌 Test Koneksi Backend</button>
+      <button class="btn btn-debug" onclick="testSetup()">🛠️ Jalankan setupSheets()</button>
+    </div>
+    <div id="debugResult" style="margin-top:15px;"></div>
+  </div>
+</div>
+
+<script>
+// ============================================
+// ✅ KONFIGURASI - GANTI URL INI SESUAI DEPLOYMENT ANDA
+// ============================================
+const GAS_URL = "https://script.google.com/macros/s/AKfycbyj5ZTnPiPb06rFrfSAyXiUAwJYE6eTcuHPbgUdFXb72oG51PTWh_z9NOQD_YIhfIWrVw/exec";
+const SPREADSHEET_URL = "https://docs.google.com/spreadsheets/d/1Q4wTVB3vVLOp4AkR8GS6ieNKZn2dx4au72zuryFnYos/edit";
+const MAIN_PAGE_URL = "https://appseet11-cmd.github.io/BK-SMP56/";
+let bkAuthenticated = false;
+
+// Tampilkan info debug
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('debugUrl').textContent = GAS_URL;
+  document.getElementById('debugSSId').textContent = '1HxRRtIAR24fr00_MabMZPqOPv-qa6793bmk6IyvwhuA';
+});
+
+// ============================================
+// ✅ FUNGSI UTAMA: callBackend() - Anti CORS "Failed to fetch"
+// ============================================
+async function callBackend(payload) {
+  console.log('📤 Mengirim ke backend:', payload);
+  
+  // ✅ PENTING: Gunakan FormData, BUKAN JSON body + Content-Type header
+  const formData = new FormData();
+  formData.append('data', JSON.stringify(payload));
+
+  try {
+    const response = await fetch(GAS_URL, {
+      method: 'POST',
+      body: formData,
+      redirect: 'follow'   // WAJIB: follow redirect 302 dari Apps Script
+    });
+
+    console.log('📥 Status response:', response.status, response.statusText);
+
+    if (!response.ok) {
+      throw new Error('HTTP ' + response.status + ': ' + response.statusText);
+    }
+
+    const text = await response.text();
+    console.log('📥 Response text:', text.substring(0, 200));
+    
+    try {
+      return JSON.parse(text);
+    } catch (e) {
+      console.error('❌ Response bukan JSON:', text);
+      throw new Error('Respon server tidak valid. Periksa deployment backend.');
+    }
+  } catch (err) {
+    console.error('❌ Fetch error:', err);
+    if (err.message === 'Failed to fetch') {
+      throw new Error('❌ Gagal terhubung ke server. Kemungkinan penyebab:\n' +
+        '1. URL backend salah\n' +
+        '2. Deployment bukan "Anyone"\n' +
+        '3. Koneksi internet terputus\n' +
+        '4. Apps Script belum di-deploy ulang setelah perubahan kode');
+    }
+    throw err;
+  }
+}
+
+// ============================================
+// HELPER LAIN
+// ============================================
+function getHariOptionsHTML() {
+  return '<option value="">-- Pilih Hari --</option>' +
+    '<option value="Senin">Senin</option><option value="Selasa">Selasa</option>' +
+    '<option value="Rabu">Rabu</option><option value="Kamis">Kamis</option>' +
+    '<option value="Jumat">Jumat</option><option value="Sabtu">Sabtu</option>' +
+    '<option value="Minggu">Minggu</option>';
+}
+
+function closeAndReturn() {
+  if (!confirm("Tutup halaman dan kembali ke menu utama?")) return;
+  try { window.open('', '_self'); window.close(); } catch (e) {}
+  setTimeout(function() {
+    try { if (window && !window.closed) window.location.href = MAIN_PAGE_URL; } catch (e) {}
+  }, 500);
+}
+
+function normalizeNIS(val) {
+  if (!val) return '';
+  return String(val).trim().replace(/^'+/, '');
+}
+function preserveLeadingZero(val) {
+  if (val === null || val === undefined) return '';
+  return String(val).trim();
+}
+
+function switchTab(tabName, btn) {
+  document.querySelectorAll('.tab-content').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('.tab-btn').forEach(function(el) { el.classList.remove('active'); });
+  var target = document.getElementById('tab-' + tabName);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
+  hideAlert();
+  if (tabName === 'config') { loadConfig(); refreshLogoPreview(); }
+  if (tabName === 'report' && bkAuthenticated) { loadClassesForRegen(); }
+}
+
+function openBKAccess(btn) {
+  window._pendingBKBtn = btn;
+  if (bkAuthenticated) { switchTab('report', btn); return; }
+  document.getElementById('modalPassword').classList.add('active');
+  document.getElementById('inputPasswordBK').value = '';
+  document.getElementById('modalAlert').style.display = 'none';
+  setTimeout(function() { document.getElementById('inputPasswordBK').focus(); }, 200);
+}
+function closeModal() { document.getElementById('modalPassword').classList.remove('active'); }
+
+async function verifyPassword() {
+  var pass = document.getElementById('inputPasswordBK').value.trim();
+  var modalAlert = document.getElementById('modalAlert');
+  if (!pass) {
+    modalAlert.textContent = '⚠️ Password tidak boleh kosong!';
+    modalAlert.style.display = 'block';
+    return;
+  }
+  try {
+    var result = await callBackend({ mode: 'verifyBK', password: pass });
+    if (result.status === 'success') {
+      bkAuthenticated = true;
+      window._bkPassword = pass;
+      closeModal();
+      var btn = window._pendingBKBtn || document.getElementById('btnTabBK');
+      switchTab('report', btn);
+      showAlert('✅ Login berhasil! Silakan cari laporan siswa.', 'success');
+    } else {
+      modalAlert.textContent = '❌ ' + (result.message || 'Password salah!');
+      modalAlert.style.display = 'block';
+    }
+  } catch (err) {
+    modalAlert.textContent = '❌ Gagal koneksi: ' + err.message;
+    modalAlert.style.display = 'block';
+  }
+}
+
+function logoutBK() {
+  bkAuthenticated = false;
+  window._bkPassword = null;
+  document.getElementById('reportResult').innerHTML = '';
+  var btnNew = document.getElementById('btnTabNew');
+  switchTab('new', btnNew);
+  showAlert('🔒 Anda telah keluar dari mode Guru BK.', 'info');
+}
+
+async function fetchReport() {
+  var nis  = normalizeNIS(document.getElementById('rpt_nis').value);
+  var nisn = normalizeNIS(document.getElementById('rpt_nisn').value);
+  var resultDiv = document.getElementById('reportResult');
+  if (!nis && !nisn) {
+    showAlert('⚠️ Harap isi minimal salah satu: NIS atau NISN!', 'error');
+    return;
+  }
+  resultDiv.innerHTML = '<div style="text-align:center; padding:30px; color:#666;">⏳ Memuat laporan...</div>';
+  try {
+    var result = await callBackend({ mode: 'getReport', nis: nis, nisn: nisn });
+    if (result.status === 'success') {
+      var pdfUrl = result.previewUrl || result.pdfUrl;
+      var downloadUrl = result.downloadUrl || result.pdfUrl;
+      resultDiv.innerHTML =
+        '<div class="report-info">' +
+        '<p><strong>✅ Laporan Ditemukan!</strong></p>' +
+        '<p>👤 Nama: <b>' + result.nama + '</b></p>' +
+        '<p>🆔 NIS: <b>' + result.nis + '</b> | NISN: <b>' + result.nisn + '</b></p>' +
+        '<p>🏫 Kelas: <b>' + result.kelas + '</b></p>' +
+        '<p>📝 Total Konseling: <b>' + result.jmlKonseling + ' kali</b></p>' +
+        '<div class="report-actions">' +
+        '<a href="' + pdfUrl + '" target="_blank" class="btn btn-save" style="font-size:13px; padding:8px 15px;">📄 Buka PDF</a>' +
+        '<a href="' + downloadUrl + '" class="btn btn-add" style="font-size:13px; padding:8px 15px;">⬇️ Download</a>' +
+        '</div></div>' +
+        '<iframe src="' + pdfUrl + '" class="pdf-viewer"></iframe>';
+    } else {
+      resultDiv.innerHTML = '<div class="alert-box alert-error" style="display:block;">❌ ' + result.message + '</div>';
+    }
+  } catch (err) {
+    resultDiv.innerHTML = '<div class="alert-box alert-error" style="display:block;">❌ ' + err.message + '</div>';
+  }
+}
+
+function addRow(tableId) {
+  var tbody = document.querySelector('#' + tableId + ' tbody');
+  var rowCount = tbody.rows.length + 1;
+  var tr = document.createElement('tr');
+  tr.innerHTML =
+    '<td style="text-align:center">' + rowCount + '</td>' +
+    '<td><select>' + getHariOptionsHTML() + '</select></td>' +
+    '<td><input type="date"></td>' +
+    '<td><textarea rows="2"></textarea></td>' +
+    '<td><textarea rows="2"></textarea><button class="btn btn-del" onclick="delRow(this)">Hapus</button></td>';
+  tbody.appendChild(tr);
+}
+function delRow(btn) {
+  var tbody = btn.closest('tbody');
+  if (tbody.rows.length > 1) { btn.closest('tr').remove(); }
+}
+
+function showAlert(msg, type) {
+  var box = document.getElementById('alertBox');
+  box.textContent = msg;
+  box.className = 'alert-box alert-' + type;
+  box.style.display = 'block';
+  setTimeout(function() { box.style.display = 'none'; }, 8000);
+}
+function hideAlert() { document.getElementById('alertBox').style.display = 'none'; }
+
+async function submitNewStudent() {
+  var nis  = preserveLeadingZero(document.getElementById('new_nis').value.trim());
+  var nisn = preserveLeadingZero(document.getElementById('new_nisn').value.trim());
+  var nama = document.getElementById('new_nama').value.trim();
+  var kelas = document.getElementById('new_kelas').value;
+  var tahun = document.getElementById('new_tahun').value;
+  var agama = document.getElementById('new_agama').value;
+
+  if (!nis || !nama) return showAlert('Nama dan NIS wajib diisi!', 'error');
+  if (!kelas) return showAlert('Kelas wajib dipilih!', 'error');
+  if (!tahun) return showAlert('Tahun Ajaran wajib dipilih!', 'error');
+  if (!agama) return showAlert('Agama wajib dipilih!', 'error');
+
+  var anak = document.getElementById('new_anakke').value.split('dari');
+  var konseling = [];
+  document.querySelectorAll('#tblNew tbody tr').forEach(function(row) {
+    var inp = row.querySelectorAll('input, textarea, select');
+    var hari = inp[0].value.trim();
+    var tanggal = inp[1].value;
+    var hasil = inp[2].value.trim();
+    var catatan = inp[3].value.trim();
+    if (hari || tanggal || hasil || catatan) {
+      konseling.push({ hari: hari, tanggal: tanggal, hasil_konseling: hasil, catatan_rencana: catatan });
+    }
+  });
+  if (konseling.length === 0) return showAlert('Isi minimal 1 data konseling!', 'error');
+
+  var payload = {
+    mode: 'new',
+    identitas: {
+      nama_lengkap: nama, nama_panggilan: document.getElementById('new_panggilan').value.trim(),
+      nomor_induk: nis, nisn: nisn,
+      no_telp: preserveLeadingZero(document.getElementById('new_telp').value.trim()),
+      kelas: kelas, tahun_ajaran: tahun,
+      tempat_lahir: document.getElementById('new_tempat_lahir').value.trim(),
+      tanggal_lahir: document.getElementById('new_tanggal_lahir').value,
+      jenis_kelamin: (document.querySelector('input[name="new_jk"]:checked') || {}).value || '',
+      agama: agama,
+      alamat_rumah: document.getElementById('new_alamat').value.trim(),
+      anak_ke: anak[0] ? anak[0].trim() : '',
+      jumlah_saudara: anak[1] ? anak[1].replace('bersaudara','').trim() : '',
+      nama_ayah: document.getElementById('new_ayah').value.trim(),
+      nama_ibu: document.getElementById('new_ibu').value.trim(),
+      pekerjaan_ayah: document.getElementById('new_pek_ayah').value.trim(),
+      pekerjaan_ibu: document.getElementById('new_pek_ibu').value.trim()
+    },
+    konseling: konseling
+  };
+  await sendToBackend(payload, 'new');
+}
+
+async function submitUpdateConselling() {
+  var nis = preserveLeadingZero(document.getElementById('upd_nis').value.trim());
+  var hari = document.getElementById('upd_hari').value.trim();
+  var tanggal = document.getElementById('upd_tanggal').value;
+  if (!nis) return showAlert('NIS wajib diisi!', 'error');
+  if (!hari) return showAlert('Hari wajib dipilih!', 'error');
+  if (!tanggal) return showAlert('Tanggal wajib diisi!', 'error');
+
+  var payload = {
+    mode: 'append',
+    nis: nis,
+    new_conselling: {
+      hari: hari, tanggal: tanggal,
+      hasil_konseling: document.getElementById('upd_hasil').value.trim(),
+      catatan_rencana: document.getElementById('upd_catatan').value.trim()
+    }
+  };
+  await sendToBackend(payload, 'update');
+}
+
+async function sendToBackend(payload, type) {
+  var loading = document.getElementById('loading');
+  loading.style.display = 'block';
+  hideAlert();
+  try {
+    var result = await callBackend(payload);
+    console.log('📥 Result:', result);
+    if (result.status === 'success') {
+      showAlert('✅ BERHASIL! ' + result.message, 'success');
+      if (result.pdfUrl) {
+        showAlert('📄 PDF: ' + result.pdfUrl, 'success');
+      }
+      if (type === 'new') resetNewForm();
+      else resetUpdateForm();
+    } else {
+      showAlert('❌ GAGAL: ' + result.message, 'error');
+    }
+  } catch (err) {
+    showAlert('❌ Error: ' + err.message, 'error');
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+async function loadConfig() {
+  var display = document.getElementById('configDisplay');
+  display.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">⏳ Memuat data...</div>';
+  document.getElementById('btnOpenSheet').href = SPREADSHEET_URL;
+  try {
+    var result = await callBackend({ mode: 'getConfig' });
+    if (result.status === 'success') {
+      var c = result.config;
+      display.innerHTML =
+        '<div class="config-card">' +
+        '<div class="config-row"><span class="config-key">👤 Nama Kepala Sekolah</span><span class="config-val">' + (c.NamaKepsek||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🆔 NIP Kepala Sekolah</span><span class="config-val">' + (c.NIP_Kepsek||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">👤 Nama Guru BK</span><span class="config-val">' + (c.NamaGuruBK||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🆔 NIP Guru BK</span><span class="config-val">' + (c.NIP_GuruBK||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🏙️ Kota</span><span class="config-val">' + (c.Kota||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🏫 Nama Sekolah</span><span class="config-val">' + (c.NamaSekolah||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🔐 Password Guru BK</span><span class="config-val"><i>(disembunyikan)</i></span></div>' +
+        '<div class="config-row"><span class="config-key">🖼️ Logo Kiri</span><span class="config-val">' + (c.LogoKiriStatus||'-') + '</span></div>' +
+        '<div class="config-row"><span class="config-key">🖼️ Logo Kanan</span><span class="config-val">' + (c.LogoKananStatus||'-') + '</span></div>' +
+        '</div>';
+    } else {
+      display.innerHTML = '<div class="alert-box alert-error" style="display:block">❌ ' + result.message + '</div>';
+    }
+  } catch (err) {
+    display.innerHTML = '<div class="alert-box alert-error" style="display:block">❌ ' + err.message + '</div>';
+  }
+}
+
+async function refreshLogoPreview() {
+  var preview = document.getElementById('logoPreview');
+  preview.innerHTML = '<div style="text-align:center; padding:20px; color:#888; width:100%;">⏳ Memuat preview logo...</div>';
+  try {
+    var result = await callBackend({ mode: 'getLogo' });
+    if (result.status === 'success') {
+      var kiriUrl = result.logoKiri ? driveUrlToThumbnail(result.logoKiri) : '';
+      var kananUrl = result.logoKanan ? driveUrlToThumbnail(result.logoKanan) : '';
+      if (result.sheetUrl) document.getElementById('btnOpenLogoSheet').href = result.sheetUrl;
+      preview.innerHTML =
+        '<div class="logo-preview-item">' +
+        (kiriUrl ? '<img src="' + kiriUrl + '">' : '<div class="empty">BELUM<br>DIATUR</div>') +
+        '<p>🏛️ LOGO KIRI</p></div>' +
+        '<div class="logo-preview-item">' +
+        (kananUrl ? '<img src="' + kananUrl + '">' : '<div class="empty">BELUM<br>DIATUR</div>') +
+        '<p>🏫 LOGO KANAN</p></div>';
+    } else {
+      preview.innerHTML = '<div class="alert-box alert-error" style="display:block; width:100%;">❌ ' + result.message + '</div>';
+    }
+  } catch (err) {
+    preview.innerHTML = '<div class="alert-box alert-error" style="display:block; width:100%;">❌ ' + err.message + '</div>';
+  }
+}
+
+function driveUrlToThumbnail(url) {
+  if (!url) return '';
+  const match = url.match(/\/d\/([^\/]+)/);
+  if (match) return 'https://drive.google.com/thumbnail?id=' + match[1] + '&sz=w400';
+  return url;
+}
+
+function resetNewForm() {
+  document.querySelectorAll('#tab-new input[type="text"], #tab-new input[type="date"], #tab-new textarea').forEach(function(el) { el.value = ''; });
+  document.querySelectorAll('#tab-new select').forEach(function(el) { el.selectedIndex = 0; });
+  document.querySelectorAll('input[name="new_jk"]').forEach(function(el) { el.checked = false; });
+  document.querySelector('#tblNew tbody').innerHTML =
+    '<tr><td style="text-align:center">1</td><td><select>' + getHariOptionsHTML() + '</select></td><td><input type="date"></td><td><textarea rows="2"></textarea></td><td><textarea rows="2"></textarea></td></tr>';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function resetUpdateForm() {
+  document.getElementById('upd_nis').value = '';
+  document.getElementById('upd_hari').selectedIndex = 0;
+  document.getElementById('upd_tanggal').value = '';
+  document.getElementById('upd_hasil').value = '';
+  document.getElementById('upd_catatan').value = '';
+}
+
+function switchRegenTab(type, btn) {
+  document.querySelectorAll('.regen-tab').forEach(function(el) { el.classList.remove('active'); });
+  document.querySelectorAll('.regen-panel').forEach(function(el) { el.classList.remove('active'); });
+  btn.classList.add('active');
+  if (type === 'nis') document.getElementById('regenPanelNIS').classList.add('active');
+  else document.getElementById('regenPanelKelas').classList.add('active');
+}
+
+async function loadClassesForRegen() {
+  var select = document.getElementById('regen_kelas');
+  select.innerHTML = '<option value="">-- Memuat... --</option>';
+  try {
+    var result = await callBackend({ mode: 'getClasses' });
+    if (result.status === 'success' && result.classes && result.classes.length > 0) {
+      select.innerHTML = '<option value="">-- Pilih Kelas --</option>';
+      result.classes.forEach(function(c) {
+        var opt = document.createElement('option');
+        opt.value = c.kelas;
+        opt.textContent = c.kelas + ' (' + c.jumlah + ' siswa)';
+        select.appendChild(opt);
+      });
+    } else {
+      select.innerHTML = '<option value="">-- Belum ada data kelas --</option>';
+    }
+  } catch (err) {
+    select.innerHTML = '<option value="">-- Gagal memuat --</option>';
+  }
+}
+
+async function regenerateByNIS() {
+  if (!bkAuthenticated || !window._bkPassword) {
+    showAlert('⚠️ Login sebagai Guru BK terlebih dahulu!', 'error');
+    return;
+  }
+  var nis = preserveLeadingZero(document.getElementById('regen_nis').value.trim());
+  if (!nis) return showAlert('⚠️ NIS wajib diisi!', 'error');
+  var resultDiv = document.getElementById('regenResultNIS');
+  resultDiv.innerHTML = '<div style="text-align:center; padding:15px;">⏳ Regenerate...</div>';
+  try {
+    var result = await callBackend({ mode: 'regenerateByNIS', nis: nis, password: window._bkPassword });
+    if (result.status === 'success') {
+      resultDiv.innerHTML =
+        '<div class="regen-item success"><div><b>✅ ' + result.nama + '</b><br><small>NIS: ' + result.nis + '</small></div>' +
+        '<a href="' + result.pdfUrl + '" target="_blank" class="btn btn-save" style="padding:6px 12px; font-size:11px;">📄 Buka</a></div>';
+      showAlert('✅ ' + result.message, 'success');
+    } else {
+      resultDiv.innerHTML = '<div class="regen-item error"><div>❌ ' + result.message + '</div></div>';
+    }
+  } catch (err) {
+    resultDiv.innerHTML = '<div class="regen-item error"><div>❌ ' + err.message + '</div></div>';
+  }
+}
+
+async function regenerateByClass() {
+  if (!bkAuthenticated || !window._bkPassword) {
+    showAlert('⚠️ Login sebagai Guru BK terlebih dahulu!', 'error');
+    return;
+  }
+  var kelas = document.getElementById('regen_kelas').value;
+  if (!kelas) return showAlert('⚠️ Kelas wajib dipilih!', 'error');
+  if (!confirm('⚠️ Regenerate PDF kelas ' + kelas + '?')) return;
+
+  var resultDiv = document.getElementById('regenResultKelas');
+  resultDiv.innerHTML = '<div style="text-align:center; padding:20px;">⏳ Regenerate...</div>';
+  var loading = document.getElementById('loading');
+  loading.style.display = 'block';
+  try {
+    var result = await callBackend({ mode: 'regenerateByClass', kelas: kelas, password: window._bkPassword });
+    if (result.status === 'success') {
+      var html = '<div class="regen-summary">📊 ' + result.message + '</div>';
+      if (result.results) {
+        result.results.forEach(function(r) {
+          var cls = r.status === 'success' ? 'success' : (r.status === 'skip' ? 'skip' : 'error');
+          var badge = r.status === 'success' ? 'badge-success' : (r.status === 'skip' ? 'badge-skip' : 'badge-error');
+          var badgeText = r.status === 'success' ? 'OK' : (r.status === 'skip' ? 'SKIP' : 'FAIL');
+          html += '<div class="regen-item ' + cls + '"><div><b>' + r.nama + '</b><br><small>NIS: ' + r.nis + '</small></div>' +
+            '<span class="badge ' + badge + '">' + badgeText + '</span></div>';
+        });
+      }
+      resultDiv.innerHTML = html;
+      showAlert('✅ ' + result.message, 'success');
+    } else {
+      resultDiv.innerHTML = '<div class="regen-item error"><div>❌ ' + result.message + '</div></div>';
+    }
+  } catch (err) {
+    resultDiv.innerHTML = '<div class="regen-item error"><div>❌ ' + err.message + '</div></div>';
+  } finally {
+    loading.style.display = 'none';
+  }
+}
+
+// ============================================
+// ✅ FUNGSI DEBUG
+// ============================================
+async function testConnection() {
+  var resultDiv = document.getElementById('debugResult');
+  resultDiv.innerHTML = '<div style="padding:15px; background:#e3f2fd; border-radius:6px;">⏳ Menguji koneksi...</div>';
+  try {
+    var result = await callBackend({ mode: 'test' });
+    resultDiv.innerHTML = 
+      '<div style="padding:15px; background:#e8f5e9; border-radius:6px; border:1px solid #a5d6a7;">' +
+      '<b>✅ KONEKSI BERHASIL!</b><br><br>' +
+      '<pre>' + JSON.stringify(result, null, 2) + '</pre>' +
+      '<p style="margin-top:10px; color:#2e7d32;">Backend bisa diakses. Jika data masih tidak masuk ke spreadsheet, cek:</p>' +
+      '<ol style="color:#555;">' +
+      '<li>Sheet "Siswa" dan "Konseling" sudah dibuat (klik tombol "Jalankan setupSheets()")</li>' +
+      '<li>Deployment Apps Script = "Anyone" (bukan "Anyone with Google account")</li>' +
+      '<li>Lihat Executions log di Apps Script untuk detail error</li>' +
+      '</ol></div>';
+  } catch (err) {
+    resultDiv.innerHTML = 
+      '<div style="padding:15px; background:#ffebee; border-radius:6px; border:1px solid #ef9a9a;">' +
+      '<b>❌ KONEKSI GAGAL</b><br><br>' +
+      '<pre style="background:#263238; color:#ff5252; padding:10px; border-radius:4px;">' + err.message + '</pre>' +
+      '<p style="margin-top:10px; color:#c62828;"><b>Perbaikan yang perlu dilakukan:</b></p>' +
+      '<ol style="color:#555;">' +
+      '<li>Buka Apps Script → Deploy → Manage deployments</li>' +
+      '<li>Edit deployment → "Who has access" = <b>Anyone</b></li>' +
+      '<li>Deploy → New version</li>' +
+      '<li>Copy URL baru → paste ke variabel GAS_URL di file index.html</li>' +
+      '</ol></div>';
+  }
+}
+
+async function testSetup() {
+  var resultDiv = document.getElementById('debugResult');
+  resultDiv.innerHTML = '<div style="padding:15px; background:#fff3e0; border-radius:6px;">⏳ Menjalankan setupSheets()...</div>';
+  try {
+    var result = await callBackend({ mode: 'setup' });
+    resultDiv.innerHTML = 
+      '<div style="padding:15px; background:#e8f5e9; border-radius:6px; border:1px solid #a5d6a7;">' +
+      '<b>✅ SETUP BERHASIL!</b><br><br>' +
+      '<pre>' + JSON.stringify(result, null, 2) + '</pre>' +
+      '<p style="margin-top:10px; color:#2e7d32;">Sheet Config, Logo, Siswa, dan Konseling sudah siap digunakan.</p>' +
+      '<p>Silakan buka spreadsheet untuk verifikasi: <a href="' + SPREADSHEET_URL + '" target="_blank">Buka Spreadsheet</a></p>' +
+      '</div>';
+  } catch (err) {
+    resultDiv.innerHTML = 
+      '<div style="padding:15px; background:#ffebee; border-radius:6px; border:1px solid #ef9a9a;">' +
+      '<b>❌ SETUP GAGAL</b><br><br>' +
+      '<pre style="background:#263238; color:#ff5252; padding:10px; border-radius:4px;">' + err.message + '</pre>' +
+      '</div>';
+  }
+}
+</script>
+</body>
+</html>
